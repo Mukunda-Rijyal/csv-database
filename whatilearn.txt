@@ -1,0 +1,125 @@
+1. Entity
+
+jakarta.persistence.* imports all JPA annotations like @Entity, @Id, @GeneratedValue, etc.
+
+java.util.Set is used to store a collection of User objects related to this role. Each role can have many users.
+
+@Entity marks this class as a JPA entity, which means it will be mapped to a database table (by default named role).
+
+public class Role declares the entity class.
+
+@Id marks the primary key of the entity.
+
+@GeneratedValue(strategy = GenerationType.IDENTITY) tells JPA to let the database auto-generate the ID, usually using AUTO_INCREMENT.
+
+private Long id stores the role’s unique ID.
+
+@OneToMany defines a one-to-many relationship: one Role can have many Users.
+
+mappedBy = "role" tells JPA that this relationship is controlled by the role field inside the User entity.
+
+cascade = CascadeType.ALL means when a Role is saved, updated, or deleted, all related Users will also be affected automatically.
+
+private Set<User> users defines the collection of users belonging to this role. A Set is used to avoid duplicates.
+
+Getters and setters provide controlled access to private fields (like id, name, and users).
+
+Example:
+Role: "ADMIN" → Users: [Mukunda, Sabin, Tilak]
+
+
+
+
+2. Understanding @OneToMany, mappedBy, and Cascade
+
+@OneToMany → One Role can be linked to multiple Users.
+
+mappedBy = "role" → JPA will not create a separate join table; it looks at the role field in User.
+
+cascade = CascadeType.ALL → applying operations (save, update, delete) to Role will automatically apply them to all related Users.
+
+Example Operations:
+
+Saving a Role will save all its Users.
+
+Deleting a Role will delete all its Users.
+
+Set<User> enforces uniqueness so no duplicate users exist for a role.
+
+
+
+
+3. Role Repository
+
+RoleRepository is a repository interface to manage Role entities.
+
+Extending JpaRepository<Role, Long> gives built-in CRUD methods: findAll(), findById(), save(), deleteById().
+
+Custom finder findByName(String name) allows searching roles by name.
+
+Returns an Optional: if the role exists, you get the role; otherwise, it’s empty.
+
+
+
+
+4. User Repository
+
+UserRepository is a repository interface for User entities.
+
+Extending JpaRepository<User, Long> gives full CRUD operations like fetching, saving, deleting, and counting users.
+
+No SQL or method implementations are needed manually.
+
+
+
+
+5. Service Layer (Business Logic)
+
+The service layer sits between the controller and repositories.
+
+Responsible for reading CSV files, mapping data to User objects, and saving them into the database.
+
+@Service annotation marks it as a Spring-managed service bean.
+
+Dependencies (UserRepository and RoleRepository) are injected via the constructor.
+
+The service reads the CSV, skips the header row, and converts each row into a User object.
+
+It determines the User's role based on a CSV column:
+
+"1" → ADMIN
+
+otherwise → USER
+
+If the role does not exist in the database, it is created and saved.
+
+All User objects are collected and then saved to the database.
+
+After saving, all users are printed for confirmation.
+
+Exception handling is included to catch file, parsing, or database errors.
+
+
+
+
+6. Main Application
+
+The base package is defined for the project.
+
+CsvToMysqlApplication is the main Spring Boot application class.
+
+@SpringBootApplication marks it as the entry point and enables configuration, auto-setup, and component scanning.
+
+Implements CommandLineRunner so that code can run automatically after the application starts.
+
+It depends on the CSVService to perform the CSV reading and database saving logic.
+
+On application start:
+
+Prints a start message.
+
+Calls the CSV service to read and save data.
+
+Prints a success message and print those data in terminal using System.out.println().
+
+This ensures that the moment the Spring Boot application starts, it automatically reads the CSV, saves the data to MySQL and print it on terminal.
